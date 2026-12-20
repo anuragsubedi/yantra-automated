@@ -50,6 +50,7 @@ function shade(g, x, z, w, d) {
   m.rotation.x = -Math.PI / 2;
   m.scale.set(w, d, 1);
   m.castShadow = false;
+  return m;
 }
 function batch(g) {
   g.updateMatrixWorld();
@@ -106,16 +107,23 @@ function cabin(g) {
     [0, 5.68, 0.49],
   ]) {
     box(g, bark, x, y, 2, w + 0.2, w + 0.2, 0.08);
-    box(g, 0xffcb61, x, y, 2.06, w, w, 0.05);
+    box(g, 0x355269, x, y, 2.06, w, w, 0.05);
     box(g, bark, x, y, 2.1, 0.07, w, 0.04);
     box(g, bark, x, y, 2.1, w, 0.07, 0.04);
   }
-  for (let i = -3; i <= 3; i++) box(g, bark, i, 3.67, 2.3, 0.13, 0.95, 0.14);
-  box(g, wood, 0, 4.1, 2.3, 6.2, 0.14, 0.2);
-  for (const x of [2.25, 2.94])
-    box(g, wood, x, 1.64, 2.45, 0.1, 3.4, 0.14).rotation.x = -0.17;
-  for (let i = 0; i < 9; i++)
-    box(g, wood, 2.6, 0.22 + i * 0.35, 2.72 - i * 0.06, 0.8, 0.1, 0.13);
+  for (let i = 0; i < 6; i++)
+    box(g, i % 2 ? wood : 0xcf854b, 0, 3.13, 2.46 + i * 0.28, 6.2, 0.2, 0.265);
+  for (let i = -3; i < 3; i++) box(g, bark, i, 3.62, 4, 0.1, 0.85, 0.1);
+  box(g, wood, -0.52, 4, 4, 5.12, 0.12, 0.14);
+  for (const x of [2.04, 2.92]) box(g, wood, x, 1.78, 4.1, 0.12, 3.56, 0.15);
+  for (let i = 0; i < 10; i++)
+    box(g, 0xe1a056, 2.48, 0.23 + i * 0.324, 4.12, 0.9, 0.11, 0.13);
+  // Workshop press and turbine mast
+  box(g, teal, -2.25, 3.76, 2, 1, 0.99, 0.6, 0.06);
+  box(g, cream, -2.25, 4.3, 2, 1.15, 0.13, 0.68);
+  box(g, dark, -2.25, 4.75, 2, 0.16, 0.96, 0.18);
+  box(g, red, -2.25, 5.19, 2, 0.75, 0.18, 0.36);
+  cone(g, bark, 2.38, 4.78, 1.1, 0.1, 3.2, 0.08);
 }
 export function forest(scene) {
   let seed = 123;
@@ -198,7 +206,7 @@ export function forest(scene) {
 export function actors(scene) {
   const hero = group(scene),
     body = group(hero);
-  shade(hero, 0, 0, 0.45, 0.34);
+  const shadow = shade(hero, 0, 0, 0.45, 0.34);
   const boots = [];
   for (const i of [-1, 1]) {
     boots.push(box(body, dark, i * 0.14, 0.17, 0, 0.21, 0.35, 0.26, 0.07));
@@ -234,7 +242,8 @@ export function actors(scene) {
   for (const actor of [hero, base])
     actor.traverse((m) => (m.castShadow = false));
   return (s, t, moving) => {
-    hero.position.set(s.x, 0, s.z);
+    hero.position.set(s.x, s.y, s.z);
+    shadow.visible = !s.climb;
     hero.rotation.y = s.facing;
     body.position.y = moving ? 0.06 * Math.abs(Math.sin(t * 11)) : 0;
     boots.forEach(
@@ -242,9 +251,108 @@ export function actors(scene) {
         (b.position.z = moving ? 0.14 * Math.sin(t * 11 + i * Math.PI) : 0),
     );
     const wave = Math.sin((s.greeting * Math.PI) / 2);
-    bot.position.y = 0.62 + wave * (0.95 + 0.12 * Math.sin(t * 12));
+    bot.position.y =
+      0.62 +
+      (s.power.powered ? 0.36 + 0.1 * Math.sin(t * 3) : 0) +
+      wave * (0.95 + 0.12 * Math.sin(t * 12));
     bot.rotation.z = wave * 0.32 * Math.sin(s.greeting * 9);
     bot.rotation.y = Math.atan2(s.x - drone.x, s.z - drone.z);
-    rotors.forEach((r) => (r.rotation.y = 24 * s.greeting));
+    rotors.forEach(
+      (r) => (r.rotation.y = 24 * s.greeting + (s.power.powered ? t * 24 : 0)),
+    );
+  };
+}
+export function workshop(scene) {
+  const deck = group(scene, -5, 3.23, 0);
+  for (let i = 0; i < 10; i++)
+    box(
+      deck,
+      i % 2 ? 0xc67a3c : 0xdb9759,
+      -0.15 - i * 0.3,
+      -0.11,
+      -1.17,
+      0.29,
+      0.22,
+      2.35,
+    );
+  for (const x of [-2.88, -0.13]) {
+    box(deck, bark, x, 0.42, -0.05, 0.12, 0.88, 0.12);
+    box(deck, bark, x, 0.42, -2.25, 0.12, 0.88, 0.12);
+    box(deck, bark, x, -0.26, -1.15, 0.18, 0.25, 2.3);
+  }
+  for (const z of [-0.05, -2.25]) box(deck, bark, -1.5, 0.84, z, 3, 0.14, 0.13);
+  box(deck, bark, -2.87, 1.18, -1.92, 0.16, 2.4, 0.16);
+  box(deck, bark, -2.5, 2.32, -1.92, 0.9, 0.14, 0.16);
+  cone(deck, 0xffad35, -2.27, 1.95, -1.92, 0.28, 0.52, 0.1);
+  ball(deck, 0xffdf7e, -2.27, 1.69, -1.92, 0.1);
+  const wheel = group(scene, 0.38, 6.24, -2.67);
+  for (let i = 0; i < 4; i++) {
+    const arm = group(wheel);
+    arm.rotation.z = (i * Math.PI) / 2;
+    box(arm, bark, 0, 0.66, 0, 0.07, 1.45, 0.09);
+    box(arm, cream, 0.18, 0.86, 0.03, 0.34, 1, 0.06);
+    box(arm, red, 0.18, 1.3, 0.07, 0.34, 0.14, 0.04);
+  }
+  ball(wheel, teal, 0, 0, 0.1, 0.22);
+  const glow = new T.MeshBasicMaterial({ color: 0xffdc84 });
+  const bulbs = group(scene);
+  for (const [x, y, w] of [
+    [-1.21, 4.4, 0.86],
+    [-2, 5.68, 0.49],
+  ]) {
+    for (const i of [-1, 1])
+      for (const j of [-1, 1])
+        box(
+          bulbs,
+          cream,
+          x + i * w * 0.25,
+          y + j * w * 0.25,
+          -1.91,
+          w * 0.5 - 0.08,
+          w * 0.5 - 0.08,
+          0.02,
+        ).material = glow;
+  }
+  for (let i = 0; i < 10; i++) {
+    const y = 5.11 - 0.36 * Math.sin((i * Math.PI) / 9);
+    ball(bulbs, cream, -4.68 + i * 0.57, y, -1.48, 0.068, 0.1, 0.068).material =
+      glow;
+  }
+  const lamp = new T.PointLight(0xffad49, 6, 6);
+  lamp.position.set(-2, 4.5, -0.58);
+  bulbs.add(lamp);
+  const indicator = ball(scene, teal, -4.25, 3.92, -1.68, 0.12);
+  const sparks = group(scene);
+  for (let i = 0; i < 35; i++)
+    ball(sparks, cream, 0, 0, 0, 0.05).material = glow;
+  const guide = cone(scene, cream, 0.48, 1, 0.5, 0.001, 0.28, 0.19);
+  guide.material = new T.MeshBasicMaterial({ color: 0xffeb89 });
+  return (s, t, now) => {
+    wheel.rotation.z = s.power.powered ? -t * 1.5 : 0;
+    deck.visible = s.power.built;
+    deck.scale.x = Math.max(0.001, 1 - s.build / 1.6);
+    bulbs.visible = s.power.powered;
+    indicator.material.emissive.set(s.power.energy >= 3 ? 0x32ffb6 : 0xeb5c35);
+    guide.visible = !s.climb && !s.build;
+    const target = s.upstairs
+      ? s.power.built
+        ? [-7.27, 5.96, -1.8]
+        : [-4.25, 5.64, -1.88]
+      : s.power.powered
+        ? [0.48, 3.88, 0.1]
+        : [drone.x, 1.8, drone.z];
+    guide.position.set(...target);
+    guide.position.y += 0.11 * Math.sin(t * 3);
+    const age = (now - s.power.festival) / 1000;
+    sparks.visible = age >= 0 && age < 12;
+    if (sparks.visible)
+      sparks.children.forEach((m, i) => {
+        const r = Math.min(1, age / 2) * (0.8 + (i % 7) * 0.5);
+        m.position.set(
+          -6 + Math.sin(i * 5 + t) * r,
+          4 + Math.sin(t * 2 + i) * 0.4 + age * 0.32 + (i % 4) * 0.22,
+          -0.8 + Math.cos(i * 5 + t) * r,
+        );
+      });
   };
 }

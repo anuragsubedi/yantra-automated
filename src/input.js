@@ -1,5 +1,6 @@
-import { greet, close } from "./world.js";
+import { game } from "./game.js";
 export function controls(s, canvas) {
+  const { interact, help, hud } = game(s);
   const find = (q) => document.querySelector(q);
   const stick = find("#stick"),
     button = find("#action"),
@@ -18,13 +19,16 @@ export function controls(s, canvas) {
   window.onblur = reset;
   find("#help").onclick = () => {
     reset();
-    dialog.showModal();
+    help();
   };
-  button.onclick = () => greet(s);
+  button.onclick = () => {
+    reset();
+    interact();
+  };
   window.onkeydown = (e) => {
     if (dialog.open) return;
     keys.add(e.code);
-    if (e.code === "KeyE" && !e.repeat) greet(s);
+    if (e.code === "KeyE" && !e.repeat) button.click();
   };
   window.onkeyup = (e) => keys.delete(e.code);
   function push(e) {
@@ -60,6 +64,10 @@ export function controls(s, canvas) {
   };
   canvas.onpointermove = (e) => {
     if (look?.pointerId !== e.pointerId) return;
+    if (s.climb) {
+      look = e;
+      return;
+    }
     s.yaw -= (e.clientX - look.clientX) * 0.006;
     s.pitch = Math.max(
       0.04,
@@ -69,10 +77,7 @@ export function controls(s, canvas) {
   };
   const held = (a, b) => keys.has(a) || keys.has(b);
   return () => {
-    button.hidden = !close(s);
-    const label = s.greeting ? "Beep beep!" : "Say hello";
-    if (button.textContent !== label) button.textContent = label;
-    find("#keys").hidden = !button.hidden;
+    hud();
     return [
       x + held("KeyD", "ArrowRight") - held("KeyA", "ArrowLeft"),
       z + held("KeyS", "ArrowDown") - held("KeyW", "ArrowUp"),

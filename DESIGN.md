@@ -13,3 +13,10 @@ Fern Hollow is a sunlit miniature woodland. Layer cool mist and firs behind a wa
 5. Away time. Save a versioned record with mission ID, phase and absolute due time on dispatch. Reconcile on load and visibility change. Derive the lit house from a single delivered state. Verify reload before, at and after deadline, repeated resumes, invalid saves and reset. No ticking in background.
 
 Later progression should unlock places and relationships. A cargo hook retrieves a spool, the spool lets a climber rig a bridge, a builder uses the new route to extend the deck. Let the player choose whose project goes first. Leave completed work waiting indefinitely. No streaks or tapping economy. Decide on a second robot only after watching the first return with a player.
+
+## v0.2 · Windfall
+The ladder is the first vertical route. For the small screen it aligns the player automatically, climbs in world space, and limits deck orbit to keep the wall behind the character. The cabin interior is closed. The first test is whether players follow the gold marker from drone to ladder to press and walk onto the completed lookout without needing help.
+
+The currency is stored electrical charge. Pip brings the turbine online, giving one initial unit. Each eight seconds of generation earns one unit up to six. Power tools spend three to build with the stacked boards. The bell spends one for a fleeting response. Moving, experimenting, light and retries are free. Clouds and time of day affect atmosphere only. The 180 second day and generation share real elapsed time. The first release assumes one active tab and device-local time.
+
+Puzzles progress from ordering commands to compressing a repeated action. Next experiment after playtesting could introduce a conditional command for Pip's cargo flight. Watch where players get lost and whether they understand the battery before adding more resources.

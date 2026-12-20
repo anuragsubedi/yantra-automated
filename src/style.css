@@ -125,3 +125,84 @@ h2 {
     bottom: calc(var(--bottom) + 24px);
   }
 }
+aside,
+#note {
+  position: fixed;
+  background: #123e39eb;
+  border: 1px solid #fff5;
+  padding: 9px 13px;
+  border-radius: 20px;
+  font-size: 14px;
+  pointer-events: none;
+}
+aside {
+  top: calc(var(--top) + 5px);
+  right: calc(var(--right) + 55px);
+  color: #ffe19a;
+}
+#note {
+  top: calc(var(--top) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 82%;
+  text-align: center;
+}
+dialog form button {
+  float: right;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+  background: #efe8d5;
+}
+#choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+#choices button {
+  padding: 11px 4px;
+  font-weight: 700;
+  border-radius: 14px;
+}
+#choices button:last-child {
+  background: #186354;
+  color: white;
+}
+#sequence:not(:empty) {
+  background: #dcebe1;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-weight: bold;
+  font-size: 14px;
+}
+@media (max-width: 375px) {
+  header {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  aside {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+  #action {
+    padding: 10px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 490px) {
+  dialog {
+    padding: 14px;
+    width: min(75vw, 550px);
+    max-height: 82dvh;
+  }
+  #choices {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  dialog p,
+  h2 {
+    margin: 4px 0;
+  }
+}

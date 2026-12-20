@@ -1,8 +1,8 @@
 {
   "status": "stopped",
-  "goal": "Walk around Fern Hollow and greet the drone",
-  "checks": "Desktop and phone move, orbit, greet and see response",
-  "exclude": "Playable stairs, repair, jobs, saves and release",
-  "evidence": "npm run check passed. Collision and greeting unit tests, production subpath, Chromium 1100x700 mouse and keyboard, 390x844 and 844x390 emulated touch. Reviewed screenshots. No physical iPhone or Safari check.",
-  "next": "Wait for play feedback on framing and movement before choosing deck traversal or further control tuning."
+  "goal": "Windfall v0.2 from 8213177. Restore wind power and construct a walkable lookout.",
+  "checks": "Climb both ways, retry a program, solve two puzzles, spend charge, walk out, bank away time, reload twice, reset. Inspect the day and weather.",
+  "exclude": "Public deployment, open cabin interior, trade and additional robots.",
+  "evidence": "Five unit tests and SMOKE_DPR=0.5 npm run check passed in Chromium at 1100x700, 390x844 and 844x390. Simulated 90s away via save timestamp. Separate preview clock checks at 19, 42, 110 and 156 seconds. Reviewed screenshots. No physical iPhone or Safari. One active tab assumed. Vite warns about 505 kB JS (131 kB gzip).",
+  "next": "Wait for playtest feedback. Check thumb feel, puzzle clarity and energy pacing before adding further tasks. Keep live unchanged until release approval."
 }
