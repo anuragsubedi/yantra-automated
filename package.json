@@ -1,0 +1,20 @@
+{
+  "name": "yantra-automated",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base ./",
+    "test": "node --test",
+    "smoke": "node smoke.js",
+    "check": "npm test && npm run build && npm run smoke",
+    "resume": "node resume.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2",
+    "vite": "7.3.2"
+  }
+}

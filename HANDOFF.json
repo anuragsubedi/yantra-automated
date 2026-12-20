@@ -1,0 +1,8 @@
+{
+  "status": "stopped",
+  "goal": "Walk around Fern Hollow and greet the drone",
+  "checks": "Desktop and phone move, orbit, greet and see response",
+  "exclude": "Playable stairs, repair, jobs, saves and release",
+  "evidence": "npm run check passed. Collision and greeting unit tests, production subpath, Chromium 1100x700 mouse and keyboard, 390x844 and 844x390 emulated touch. Reviewed screenshots. No physical iPhone or Safari check.",
+  "next": "Wait for play feedback on framing and movement before choosing deck traversal or further control tuning."
+}
