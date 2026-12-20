@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
-<script type="module" crossorigin src="./assets/index-C_KljkqV.js"></script>
-<link rel="stylesheet" crossorigin href="./assets/index-CKJe6BPw.css">
+<script type="module" crossorigin src="./assets/index-CX_cJzUq.js"></script>
+<link rel="stylesheet" crossorigin href="./assets/index-BRNeeAEP.css">
 
   <meta charset="utf-8" />
   <meta
@@ -20,14 +20,13 @@
   <div id="stick"><i></i></div>
   <div id="keys">W A S D　 Move　 ·　 Drag to look</div>
   <button hidden id="action">Say hello</button>
-  <dialog>
-    <h2>Fern Hollow</h2>
-    Walk up to the little drone and say hello.
-    <p>
-      Move with WASD, the arrow keys or the thumbstick. Drag the view to look
-      around.
-    </p>
-    <p>Tap Say hello or press E when you’re close.</p>
-    <form method="dialog"><button>Back to the woods</button></form>
+  <aside id="charge"></aside>
+  <div id="note" hidden></div>
+  <dialog id="panel">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="title"></h2>
+    <p id="hint"></p>
+    <div id="sequence"></div>
+    <div id="choices"></div>
   </dialog>
 </html>
