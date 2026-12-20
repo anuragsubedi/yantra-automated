@@ -8,7 +8,8 @@
     "test": "node --test",
     "smoke": "node smoke.js",
     "check": "npm test && npm run build && npm run smoke",
-    "resume": "node resume.js"
+    "resume": "node resume.js",
+    "release": "npm run check && node publish.js"
   },
   "dependencies": {
     "three": "0.180.0"

@@ -132,6 +132,37 @@ try {
           document.documentElement.scrollHeight === innerHeight,
       ),
     );
+    await move("w", /Send/);
+    await act();
+    await p.waitForFunction(
+      () => JSON.parse(localStorage["fern.wind.v1"]).trip === "flying",
+    );
+    if (mobile) {
+      await p.evaluate(() => {
+        const k = "fern.wind.v1",
+          v = JSON.parse(localStorage[k]);
+        v.due = Date.now() - 1;
+        localStorage[k] = JSON.stringify(v);
+      });
+      await p.reload();
+      await move("w", /Take/);
+    }
+    await wait(/Take/);
+    await shot("gift");
+    await act();
+    await move("a", /Plant/);
+    await act();
+    await p.waitForFunction(
+      () => JSON.parse(localStorage["fern.wind.v1"]).trip === "garden",
+    );
+    await p.waitForTimeout(6200);
+    await shot("garden");
+    await p.reload();
+    await p.locator("aside").filter({ hasText: "/6" }).waitFor();
+    assert.equal(
+      await p.evaluate(() => JSON.parse(localStorage["fern.wind.v1"]).trip),
+      "garden",
+    );
     await press("Controls");
     await press("Reset progress");
     await press("Erase and restart");

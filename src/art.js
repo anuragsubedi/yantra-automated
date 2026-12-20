@@ -1,7 +1,8 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { tree, drone } from "./world.js";
+import { duration } from "./power.js";
+import { tree, drone, pot } from "./world.js";
 const bark = 0x754437,
   dark = 0x392937,
   leaf = 0x548f46,
@@ -225,7 +226,7 @@ export function actors(scene) {
   ball(body, 0x85c737, 0.105, 1.73, 0, 0.19, 0.072, 0.098).rotation.z = 0.38;
   const base = group(scene, drone.x, 0, drone.z),
     bot = group(base);
-  shade(base, 0, 0, 0.83, 0.54);
+  const groundShadow = shade(base, 0, 0, 0.83, 0.54);
   box(bot, cream, 0, 0, 0, 1.21, 0.84, 0.86, 0.22);
   box(bot, 0x102f3b, 0, 0, 0.36, 1.06, 0.63, 0.27, 0.13);
   const rotors = [];
@@ -239,6 +240,10 @@ export function actors(scene) {
     rotors.push(box(bot, dark, i * 0.8, 0.39, 0, 0.83, 0.048, 0.14, 0.02));
   }
   ball(bot, 0xff982b, 0, 0.47, 0, 0.13);
+  const parcel = group(bot, 0, -0.58, 0);
+  box(parcel, 0x814da3, 0, 0, 0, 0.52, 0.39, 0.4, 0.06);
+  box(parcel, cream, 0, 0, 0, 0.09, 0.41, 0.41);
+  ball(parcel, 0xdd8cff, 0.1, 0.15, 0.2, 0.13).material.emissive.set(0xcc65ff);
   for (const actor of [hero, base])
     actor.traverse((m) => (m.castShadow = false));
   return (s, t, moving) => {
@@ -257,12 +262,32 @@ export function actors(scene) {
       wave * (0.95 + 0.12 * Math.sin(t * 12));
     bot.rotation.z = wave * 0.32 * Math.sin(s.greeting * 9);
     bot.rotation.y = Math.atan2(s.x - drone.x, s.z - drone.z);
+    const flying = s.power.trip === "flying";
+    const left = s.power.due - t * 1000;
+    const outbound = left > duration / 2;
+    const flight = flying
+      ? T.MathUtils.smoothstep(outbound ? duration - left : left, 0, 4200)
+      : 0;
+    parcel.visible = s.power.trip === "parcel" || (flying && !outbound);
+    base.visible = flight < 1;
+    groundShadow.visible = flight < 0.03;
+    bot.position.x = flight * 10;
+    bot.position.y += Math.sqrt(flight) * 6 + (parcel.visible ? 0.42 : 0);
+    bot.position.z = -flight * 14;
+    bot.rotation.z += Math.sin(flight * Math.PI) * (outbound ? -0.3 : 0.3);
+    if (flight > 0)
+      bot.rotation.y = T.MathUtils.lerp(
+        bot.rotation.y,
+        outbound ? 2.56 : -0.58,
+        Math.min(1, flight * 8),
+      );
     rotors.forEach(
       (r) => (r.rotation.y = 24 * s.greeting + (s.power.powered ? t * 24 : 0)),
     );
   };
 }
 export function workshop(scene) {
+  const grow = garden(scene);
   const deck = group(scene, -5, 3.23, 0);
   for (let i = 0; i < 10; i++)
     box(
@@ -333,14 +358,20 @@ export function workshop(scene) {
     deck.scale.x = Math.max(0.001, 1 - s.build / 1.6);
     bulbs.visible = s.power.powered;
     indicator.material.emissive.set(s.power.energy >= 3 ? 0x32ffb6 : 0xeb5c35);
-    guide.visible = !s.climb && !s.build;
+    grow(s.power, now, t);
+    guide.visible =
+      !s.climb && !s.build && (s.upstairs || s.power.trip !== "flying");
     const target = s.upstairs
       ? s.power.built
         ? [-7.27, 5.96, -1.8]
         : [-4.25, 5.64, -1.88]
-      : s.power.powered
-        ? [0.48, 3.88, 0.1]
-        : [drone.x, 1.8, drone.z];
+      : s.power.trip === "seed"
+        ? [pot.x, 1.3, pot.z]
+        : s.power.built && (!s.power.trip || s.power.trip === "parcel")
+          ? [drone.x, 2.55, drone.z]
+          : s.power.powered
+            ? [0.48, 3.88, 0.1]
+            : [drone.x, 1.8, drone.z];
     guide.position.set(...target);
     guide.position.y += 0.11 * Math.sin(t * 3);
     const age = (now - s.power.festival) / 1000;
@@ -354,5 +385,59 @@ export function workshop(scene) {
           -0.8 + Math.cos(i * 5 + t) * r,
         );
       });
+  };
+}
+
+function garden(scene) {
+  const tub = group(scene, pot.x, 0, pot.z);
+  cone(tub, 0xad5535, 0, 0.3, 0, 0.41, 0.6, 0.64);
+  cone(tub, 0xe38147, 0, 0.57, 0, 0.69, 0.15, 0.69);
+  cone(tub, bark, 0, 0.66, 0, 0.59, 0.04, 0.59);
+  shade(tub, 0, 0, 0.75, 0.61);
+  const stem = group(tub, 0, 0.66, 0);
+  const petals = new T.MeshStandardMaterial({
+    color: 0xf7d1ff,
+    emissive: 0xc956ff,
+  });
+  for (const j of [-1, 0, 1]) {
+    const h = j === 0 ? 1.35 : 0.85;
+    const stalk = group(stem, j * 0.24, 0, 0);
+    stalk.rotation.z = -j * 0.34;
+    cone(stalk, 0x38844c, 0, h / 2, 0, 0.037, h, 0.02);
+    for (const i of [-1, 1])
+      ball(stalk, 0x69c27e, i * 0.12, h * 0.5, 0, 0.19, 0.07, 0.1).rotation.z =
+        i * 0.55;
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3;
+      const petal = ball(
+        stalk,
+        cream,
+        Math.sin(a) * 0.17,
+        h + Math.cos(a) * 0.17,
+        0,
+        0.108,
+        0.19,
+        0.08,
+      );
+      petal.rotation.z = -a;
+      petal.material = petals;
+    }
+    ball(stalk, 0xffbe36, 0, h, 0.07, 0.128).material.emissive.set(0xea9528);
+  }
+  const light = new T.PointLight(0xd276ff, 0, 4);
+  light.position.set(0, 1.62, 0.35);
+  tub.add(light);
+  return (p, now, t) => {
+    stem.visible = p.trip === "garden";
+    if (!stem.visible) {
+      light.intensity = 0;
+      return;
+    }
+    const height = T.MathUtils.smoothstep(now - p.planted, 0, 6000);
+    stem.scale.setScalar(0.04 + 0.96 * height);
+    stem.rotation.z = Math.sin(t * 2) * 0.055;
+    const night = 1 - T.MathUtils.smoothstep(scene.background.g, 0.05, 0.65);
+    petals.emissiveIntensity = 0.08 + night * 0.98;
+    light.intensity = night * height * (3 + 0.45 * Math.sin(t * 3));
   };
 }

@@ -1,5 +1,9 @@
 import { action, climb, greet } from "./world.js";
 import {
+  dispatch,
+  land,
+  collect,
+  plant,
   programs,
   run,
   key,
@@ -34,7 +38,8 @@ export function game(s) {
     }
     s.power = restore(data, Date.now());
     const gained = settle(s.power, Date.now());
-    if (gained) say("Pip banked " + gained + " ⚡ while you were away");
+    if (land(s.power, Date.now())) say("Pip’s back with a tiny parcel!");
+    else if (gained) say("Pip banked " + gained + " ⚡ while you were away");
     save();
   }
   resume();
@@ -65,7 +70,15 @@ export function game(s) {
           ? "Find Pip beside the path."
           : !s.power.built
             ? "Wind banks one ⚡ every 8 seconds, even away. Climb the ladder and walk left to the press."
-            : "Try the far end of the lookout after dark."),
+            : !s.power.trip
+              ? "Pip can now fly beyond the clearing. Meet by the path with 2 ⚡."
+              : s.power.trip === "seed"
+                ? "Find the terracotta pot across the path."
+                : s.power.trip === "parcel"
+                  ? "Pip has a gift for you by the path."
+                  : s.power.trip === "flying"
+                    ? "Pip is looking for a moonseed. The flight continues while you are away."
+                    : "Try the far end of the lookout after dark."),
     );
     choice("Reset progress", () => {
       el("hint").textContent = "Erase your saved progress on this device?";
@@ -127,6 +140,24 @@ export function game(s) {
   function interact() {
     const a = action(s),
       p = s.power;
+    if (a.startsWith("Send")) {
+      if (!dispatch(p, Date.now()))
+        return say("The flight needs 2 ⚡. Wind adds one every 8s.");
+      save();
+      say("Pip is off to the moonflower grove!");
+      return;
+    }
+    if (a === "Take seed" && collect(p)) {
+      save();
+      greet(s);
+      say("A moonseed! Find the pot across the path.");
+      return;
+    }
+    if (a === "Plant seed" && plant(p, Date.now())) {
+      save();
+      say("Moonflowers glow after dusk.");
+      return;
+    }
     if (a.startsWith("Climb")) {
       climb(s);
       return;
@@ -153,6 +184,8 @@ export function game(s) {
   function hud() {
     if (wasUp !== s.upstairs) {
       wasUp = s.upstairs;
+      if (!wasUp && s.power.built && !s.power.trip)
+        say("Step back from the ladder to meet Pip.");
       if (wasUp)
         say(
           s.power.built ? "← Walk to the bell" : "← Walk left to the workshop",
@@ -161,6 +194,14 @@ export function game(s) {
     const now = Date.now(),
       p = s.power;
     if (settle(p, now)) save();
+    if (land(p, now)) {
+      save();
+      say("Pip’s back with a tiny parcel!");
+    }
+    if (p.trip === "flying" && now >= messageUntil) {
+      el("note").textContent =
+        "Pip · " + Math.ceil((p.due - now) / 1000) + "s to home";
+    }
     const label = action(s);
     const put = (id, t) => {
       if (el(id).textContent !== t) el(id).textContent = t;
@@ -178,7 +219,7 @@ export function game(s) {
           ? " · " + Math.ceil((period - (now - p.tick)) / 1000) + "s"
           : ""),
     );
-    el("note").hidden = now >= messageUntil;
+    el("note").hidden = now >= messageUntil && p.trip !== "flying";
     if (volatile && now >= messageUntil)
       say("Saving unavailable on this device");
   }

@@ -21,7 +21,12 @@ export function restore(raw, now) {
       p.energy <= capacity &&
       typeof p.powered === "boolean" &&
       typeof p.built === "boolean" &&
-      (!p.built || p.powered)
+      (!p.built || p.powered) &&
+      (p.trip === undefined ||
+        (p.built &&
+          ["flying", "parcel", "seed", "garden"].includes(p.trip) &&
+          Number.isSafeInteger(p.due) &&
+          (p.trip !== "garden" || Number.isSafeInteger(p.planted))))
     )
       return p;
   } catch {}
@@ -66,4 +71,33 @@ export function run(seq) {
     else result.push(cmd);
   }
   return result.join(" ");
+}
+
+// An absolute deadline is the only flight clock. The parcel stays with Pip
+// until collected, so repeated resumes cannot create extra seeds.
+export const duration = 18000;
+export function dispatch(p, now) {
+  settle(p, now);
+  if (!p.built || p.trip || p.energy < 2) return false;
+  if (p.energy === capacity) p.tick = now;
+  p.energy -= 2;
+  p.trip = "flying";
+  p.due = now + duration;
+  return true;
+}
+export function land(p, now) {
+  if (p.trip !== "flying" || now < p.due) return false;
+  p.trip = "parcel";
+  return true;
+}
+export function collect(p) {
+  if (p.trip !== "parcel") return false;
+  p.trip = "seed";
+  return true;
+}
+export function plant(p, now) {
+  if (p.trip !== "seed") return false;
+  p.trip = "garden";
+  p.planted = now;
+  return true;
 }

@@ -1,4 +1,5 @@
 export const tree = { x: -2, z: -4, r: 1.65 };
+export const pot = { x: -3.2, z: 3.3, r: 0.96 };
 export const drone = { x: 2, z: 2, r: 0.86, reach: 3.25 };
 export const spawn = () => ({
   x: 0,
@@ -40,7 +41,7 @@ export function step(s, x, z, dt) {
     s.z = Math.max(-1.43, Math.min(-0.42, s.z));
     return;
   }
-  for (const p of [tree, drone, ladder]) {
+  for (const p of [tree, drone, ladder, pot]) {
     const dx = s.x - p.x,
       dz = s.z - p.z,
       d = Math.hypot(dx, dz);
@@ -64,6 +65,13 @@ export function action(s) {
     return "";
   }
   if (Math.hypot(s.x - ladder.x, s.z - ladder.z) < 1.85) return "Climb up";
+  if (s.power.trip === "seed" && Math.hypot(s.x - pot.x, s.z - pot.z) < 2.45)
+    return "Plant seed";
+  if (close(s) && s.power.built) {
+    if (!s.power.trip) return "Send Pip · ⚡2";
+    if (s.power.trip === "flying") return "";
+    if (s.power.trip === "parcel") return "Take seed";
+  }
   if (close(s))
     return s.power.powered
       ? s.greeting

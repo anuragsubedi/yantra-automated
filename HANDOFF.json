@@ -1,8 +1,8 @@
 {
-  "status": "stopped",
-  "goal": "Windfall v0.2 from 8213177. Restore wind power and construct a walkable lookout.",
-  "checks": "Climb both ways, retry a program, solve two puzzles, spend charge, walk out, bank away time, reload twice, reset. Inspect the day and weather.",
-  "exclude": "Public deployment, open cabin interior, trade and additional robots.",
-  "evidence": "Five unit tests and SMOKE_DPR=0.5 npm run check passed in Chromium at 1100x700, 390x844 and 844x390. Simulated 90s away via save timestamp. Separate preview clock checks at 19, 42, 110 and 156 seconds. Reviewed screenshots. No physical iPhone or Safari. One active tab assumed. Vite warns about 505 kB JS (131 kB gzip).",
-  "next": "Wait for playtest feedback. Check thumb feel, puzzle clarity and energy pacing before adding further tasks. Keep live unchanged until release approval."
+ "status":"stopped",
+ "goal":"Moonseed v0.3 after Windfall. Give Pip a flight and a lasting gift. Ship both releases directly to live.",
+ "checks":"Carry forward v0.2 saves, dispatch, land once, collect, plant, persist, reset. Verify GitHub Pages against local files.",
+ "exclude":"More jobs, other resources, additional hosting.",
+ "evidence":"Windfall c3b665c verified publicly. Moonseed passed six unit tests and SMOKE_DPR=.5 npm run check. Chromium 1100x700 real-time flight and 390x844 + 844x390 emulated touch with simulated expired deadline. Reviewed delivery and garden screenshots. No physical iPhone test. One active tab assumed. Use git log origin/live --first-parent for deployment IDs.",
+ "next":"Wait for the next assignment. Use the default source branch for new work. Release all finished changes to live per AGENTS.md."
 }

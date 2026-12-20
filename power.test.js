@@ -58,3 +58,25 @@ test("ladder both ways and expansion movement boundary", () => {
   assert.equal(s.y, 0);
   assert.equal(action(s), "Climb up");
 });
+import { dispatch, land, collect, plant, duration } from "./src/power.js";
+test("Windfall save upgrades to a single persistent, timed delivery and garden", () => {
+  const p = restore(
+    JSON.stringify({ ...fresh(0), powered: true, built: true, energy: 1 }),
+    0,
+  );
+  assert(!dispatch(p, 0));
+  assert(dispatch(p, 8000));
+  assert.equal(p.energy, 0);
+  const due = 8000 + duration;
+  assert(!land(p, due - 1));
+  assert(!collect(p));
+  const q = restore(JSON.stringify(p), due);
+  assert(land(q, due));
+  assert(!land(q, due));
+  assert(collect(q));
+  assert(!collect(q));
+  assert(plant(q, due));
+  assert(!plant(q, due));
+  assert(!dispatch(q, due + 60000));
+  assert.equal(restore(JSON.stringify(q), due + 60000).trip, "garden");
+});

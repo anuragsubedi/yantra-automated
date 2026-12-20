@@ -20,3 +20,8 @@ The ladder is the first vertical route. For the small screen it aligns the playe
 The currency is stored electrical charge. Pip brings the turbine online, giving one initial unit. Each eight seconds of generation earns one unit up to six. Power tools spend three to build with the stacked boards. The bell spends one for a fleeting response. Moving, experimenting, light and retries are free. Clouds and time of day affect atmosphere only. The 180 second day and generation share real elapsed time. The first release assumes one active tab and device-local time.
 
 Puzzles progress from ordering commands to compressing a repeated action. Next experiment after playtesting could introduce a conditional command for Pip's cargo flight. Watch where players get lost and whether they understand the battery before adding more resources.
+
+## v0.3 · Moonseed
+After the lookout, Pip can fly for a moonseed. A flight costs two charge. Pip takes 18 seconds including a visible departure and return. A single saved deadline supports suspended tabs and reloads. The returned package waits for collection. Only the carried seed enables planting at the terracotta pot, and a six-second growth animation catches up on return. The flowers brighten with nightfall. This is one permanent gift, with no daily timer or repeat harvest. Old Windfall saves begin with no trip. Keep the save key stable.
+
+Playtest for whether players spot Pip's changed action after descending, connect the package with the planter and revisit it after dusk.
