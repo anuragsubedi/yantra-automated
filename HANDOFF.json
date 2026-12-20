@@ -1,0 +1,8 @@
+{
+ "status":"stopped",
+ "goal":"Moonseed v0.3 after Windfall. Give Pip a flight and a lasting gift. Ship both releases directly to live.",
+ "checks":"Carry forward v0.2 saves, dispatch, land once, collect, plant, persist, reset. Verify GitHub Pages against local files.",
+ "exclude":"More jobs, other resources, additional hosting.",
+ "evidence":"Windfall c3b665c verified publicly. Moonseed passed six unit tests and SMOKE_DPR=.5 npm run check. Chromium 1100x700 real-time flight and 390x844 + 844x390 emulated touch with simulated expired deadline. Reviewed delivery and garden screenshots. No physical iPhone test. One active tab assumed. Use git log origin/live --first-parent for deployment IDs.",
+ "next":"Wait for the next assignment. Branch new work from live (the full source branch). Pushes and merges to live deploy dist/ to GitHub Pages via GitHub Actions per AGENTS.md."
+}
